@@ -1,0 +1,184 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--c-text);
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  color: var(--c-heading);
+  line-height: 1.08;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: var(--c-brand-text);
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--mcn-violet);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.container {
+  width: min(100% - 2 * var(--gutter), var(--container));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--space-section);
+  position: relative;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.75rem 1.1rem;
+  border-radius: var(--radius-sm);
+  background: var(--c-strong);
+  color: var(--c-on-strong);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.2s;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Couleurs d'accent réutilisables (data-accent="...") */
+[data-accent='violet'] { --accent: var(--mcn-violet); --accent-text: var(--mcn-violet); }
+[data-accent='red'] { --accent: var(--mcn-red); --accent-text: #C8283A; }
+[data-accent='yellow'] { --accent: var(--mcn-yellow); --accent-text: var(--mcn-yellow-text); }
+[data-accent='magenta'] { --accent: var(--mcn-magenta); --accent-text: var(--mcn-magenta); }
+[data-accent='pink'] { --accent: var(--mcn-pink); --accent-text: var(--mcn-pink-text); }
+[data-accent='orange'] { --accent: var(--mcn-orange); --accent-text: var(--mcn-orange-text); }
+
+/* Thème sombre : accents éclaircis pour rester lisibles sur fond nuit */
+[data-theme='dark'] [data-accent='violet'] { --accent: #8E76E8; --accent-text: #B3A1FF; }
+[data-theme='dark'] [data-accent='red'] { --accent-text: #FF7A86; }
+[data-theme='dark'] [data-accent='yellow'] { --accent-text: var(--mcn-yellow); }
+[data-theme='dark'] [data-accent='magenta'] { --accent: #C93A9D; --accent-text: #F36BCB; }
+[data-theme='dark'] [data-accent='pink'] { --accent-text: #FF7AB4; }
+[data-theme='dark'] [data-accent='orange'] { --accent-text: #FFB266; }
+
+/* Pastille claire derrière les logos (visible uniquement en thème sombre) */
+.logo-plate {
+  padding: 0.35rem 0.6rem;
+  border-radius: 10px;
+  background: var(--c-logo-plate);
+  transition: background 0.3s;
+}
+
+/* Transition douce lors du changement de thème */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease !important;
+}
+
+/* Apparition au scroll : le contenu reste visible sans JavaScript (SEO, accessibilité). */
+/* Animation sur la propriété `translate` : elle ne gêne pas les effets de survol en `transform`. */
+.js .reveal {
+  opacity: 0;
+}
+
+.js .reveal.is-visible {
+  opacity: 1;
+  animation: reveal-in 0.85s var(--ease-out) var(--reveal-delay, 0ms) backwards;
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js .reveal {
+    opacity: 1;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Bouton de thème : le soleil remplace la lune en thème sombre (fonctionne avant l'hydratation) */
+html[data-theme='dark'] .theme-toggle .theme-toggle__sun {
+  opacity: 1;
+  transform: none;
+  color: var(--mcn-yellow);
+}
+
+html[data-theme='dark'] .theme-toggle .theme-toggle__moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
