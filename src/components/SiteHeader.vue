@@ -46,14 +46,24 @@ onBeforeUnmount(() => {
         <a href="#top" class="header__home" @click="open = false">
           <img class="logo-plate" :src="logos.mcn.src" :alt="logos.mcn.name" :width="logos.mcn.width" :height="logos.mcn.height" />
         </a>
-        <img
-          class="header__label"
-          :src="logos.labelTiersLieu.src"
-          :alt="logos.labelTiersLieu.name"
-          :title="logos.labelTiersLieu.name"
-          :width="logos.labelTiersLieu.width"
-          :height="logos.labelTiersLieu.height"
-        />
+        <div class="header__partners">
+          <img
+            class="header__city logo-plate"
+            :src="logos.forbach.src"
+            :alt="logos.forbach.name"
+            :title="logos.forbach.name"
+            :width="logos.forbach.width"
+            :height="logos.forbach.height"
+          />
+          <img
+            class="header__label"
+            :src="logos.labelTiersLieu.src"
+            :alt="logos.labelTiersLieu.name"
+            :title="logos.labelTiersLieu.name"
+            :width="logos.labelTiersLieu.width"
+            :height="logos.labelTiersLieu.height"
+          />
+        </div>
       </div>
 
       <nav id="main-nav" class="header__nav" aria-label="Sections du rapport">
@@ -146,7 +156,7 @@ onBeforeUnmount(() => {
   min-height: 4.6rem;
 }
 
-/* Logo MCN + tampon du label, séparés par un filet : le label est une distinction, pas une partie de la marque */
+/* Logo MCN, puis un filet, puis les soutiens institutionnels (Ville de Forbach, label Région Grand Est) */
 .header__brand {
   display: flex;
   align-items: center;
@@ -164,11 +174,47 @@ onBeforeUnmount(() => {
   height: 3.2rem;
 }
 
+.header__partners {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-left: 0.9rem;
+  border-left: 1px solid rgb(104 76 190 / 0.25);
+}
+
+.header__city {
+  width: auto;
+  height: 3.2rem;
+}
+
 .header__label {
   width: auto;
   height: 3.6rem; /* reste dans la hauteur du bandeau (min-height 4.6rem) */
-  padding-left: 0.9rem;
-  border-left: 1px solid rgb(104 76 190 / 0.25);
+}
+
+:global(html[data-theme='dark']) .header__partners {
+  border-left-color: rgb(255 255 255 / 0.22);
+}
+
+/* Écrans intermédiaires : la navigation complète a besoin de place */
+@media (max-width: 1440px) and (min-width: 1081px) {
+  .header__brand {
+    gap: 0.6rem;
+  }
+
+  .header__partners {
+    gap: 0.5rem;
+    padding-left: 0.6rem;
+  }
+
+  .header__home img,
+  .header__city {
+    height: 2.7rem;
+  }
+
+  .header__label {
+    height: 3.1rem;
+  }
 }
 
 @media (max-width: 600px) {
@@ -176,13 +222,24 @@ onBeforeUnmount(() => {
     gap: 0.6rem;
   }
 
-  .header__home img {
-    height: 2.6rem;
+  .header__partners {
+    gap: 0.45rem;
+    padding-left: 0.6rem;
+  }
+
+  .header__home img,
+  .header__city {
+    height: 2.3rem;
   }
 
   .header__label {
-    height: 3rem;
-    padding-left: 0.6rem;
+    height: 2.7rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .header__city {
+    display: none;
   }
 }
 
