@@ -42,16 +42,19 @@ onBeforeUnmount(() => {
 <template>
   <header class="header" :class="{ 'header--scrolled': scrolled, 'header--open': open }">
     <div class="header__inner container">
-      <a href="#top" class="header__brand" @click="open = false">
-        <img class="logo-plate" :src="logos.mcn.src" :alt="logos.mcn.name" :width="logos.mcn.width" :height="logos.mcn.height" />
+      <div class="header__brand">
+        <a href="#top" class="header__home" @click="open = false">
+          <img class="logo-plate" :src="logos.mcn.src" :alt="logos.mcn.name" :width="logos.mcn.width" :height="logos.mcn.height" />
+        </a>
         <img
           class="header__label"
           :src="logos.labelTiersLieu.src"
           :alt="logos.labelTiersLieu.name"
+          :title="logos.labelTiersLieu.name"
           :width="logos.labelTiersLieu.width"
           :height="logos.labelTiersLieu.height"
         />
-      </a>
+      </div>
 
       <nav id="main-nav" class="header__nav" aria-label="Sections du rapport">
         <ul>
@@ -143,39 +146,43 @@ onBeforeUnmount(() => {
   min-height: 4.6rem;
 }
 
+/* Logo MCN + tampon du label, séparés par un filet : le label est une distinction, pas une partie de la marque */
 .header__brand {
-  position: relative;
   display: flex;
   align-items: center;
+  gap: 0.9rem;
   flex-shrink: 0;
-  /* réserve la largeur du tampon pour que la navigation ne passe pas dessous */
-  padding-right: 5.4rem;
 }
 
-.header__brand img {
+.header__home {
+  display: block;
+  line-height: 0;
+}
+
+.header__home img {
   width: auto;
-  height: 2.6rem;
+  height: 3.2rem;
 }
 
-/* Tampon du label Tiers-Lieux : à côté du logo, il déborde sous l'en-tête */
-.header__brand .header__label {
-  position: absolute;
-  top: 0.1rem;
-  right: 0;
-  width: 5.2rem;
-  height: auto;
-  transform: rotate(-8deg);
-  filter: drop-shadow(0 6px 12px rgb(20 28 54 / 0.18));
-  pointer-events: none;
+.header__label {
+  width: auto;
+  height: 3.6rem; /* reste dans la hauteur du bandeau (min-height 4.6rem) */
+  padding-left: 0.9rem;
+  border-left: 1px solid rgb(104 76 190 / 0.25);
 }
 
 @media (max-width: 600px) {
   .header__brand {
-    padding-right: 3.6rem;
+    gap: 0.6rem;
   }
 
-  .header__brand .header__label {
-    width: 3.4rem;
+  .header__home img {
+    height: 2.6rem;
+  }
+
+  .header__label {
+    height: 3rem;
+    padding-left: 0.6rem;
   }
 }
 
