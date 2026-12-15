@@ -91,8 +91,17 @@ export const site = {
   youtube: 'https://www.youtube.com/@Maisondesculturesnum%C3%A9riques',
 }
 
+/** Tampon officiel « Tiers-lieu labellisé par la Région Grand Est » (SVG issu de label-tiers-lieux.grandest.fr). */
+const labelTiersLieu: Logo = {
+  name: 'Tiers-lieu labellisé par la Région Grand Est',
+  src: '/images/logos/label-tiers-lieux-grand-est.svg',
+  width: 170,
+  height: 172,
+}
+
 export const logos = {
   mcn: logo('mcn', 'Maison des Cultures Numériques – Patricia Kaas', 800, 338),
+  labelTiersLieu,
   forbach: logo('forbach', 'Ville de Forbach, humaniste et européenne', 800, 317),
 }
 
@@ -366,6 +375,7 @@ export const partenaires = {
     logo('forbach-bleu', 'Ville de Forbach', 525, 268),
     logo('france-travail', 'France Travail', 534, 266),
     logo('mediatheque-bichelberger', 'Médiathèque Roger Bichelberger', 375, 107),
+    labelTiersLieu,
   ],
 }
 
@@ -374,7 +384,7 @@ export const reconnaissance = {
   lead: 'La dynamique et l’expertise de la Maison des Cultures Numériques reconnues et rayonnantes.',
   items: [
     {
-      logo: logo('label-tiers-lieu', 'Tiers-lieu labellisé par la Région Grand Est', 574, 572),
+      logo: labelTiersLieu,
       title: 'Obtention du label en 2026',
       text: 'Tiers-lieu labellisé par la Région Grand Est.',
     },

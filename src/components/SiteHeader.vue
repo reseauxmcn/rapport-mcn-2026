@@ -44,6 +44,13 @@ onBeforeUnmount(() => {
     <div class="header__inner container">
       <a href="#top" class="header__brand" @click="open = false">
         <img class="logo-plate" :src="logos.mcn.src" :alt="logos.mcn.name" :width="logos.mcn.width" :height="logos.mcn.height" />
+        <img
+          class="header__label"
+          :src="logos.labelTiersLieu.src"
+          :alt="logos.labelTiersLieu.name"
+          :width="logos.labelTiersLieu.width"
+          :height="logos.labelTiersLieu.height"
+        />
       </a>
 
       <nav id="main-nav" class="header__nav" aria-label="Sections du rapport">
@@ -136,9 +143,40 @@ onBeforeUnmount(() => {
   min-height: 4.6rem;
 }
 
+.header__brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  /* réserve la largeur du tampon pour que la navigation ne passe pas dessous */
+  padding-right: 5.4rem;
+}
+
 .header__brand img {
   width: auto;
   height: 2.6rem;
+}
+
+/* Tampon du label Tiers-Lieux : à côté du logo, il déborde sous l'en-tête */
+.header__brand .header__label {
+  position: absolute;
+  top: 0.1rem;
+  right: 0;
+  width: 5.2rem;
+  height: auto;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 6px 12px rgb(20 28 54 / 0.18));
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .header__brand {
+    padding-right: 3.6rem;
+  }
+
+  .header__brand .header__label {
+    width: 3.4rem;
+  }
 }
 
 .header__nav ul {
