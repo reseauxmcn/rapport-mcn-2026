@@ -151,12 +151,6 @@ function onBackdrop(event: MouseEvent) {
   pointer-events: none;
 }
 
-/* Thème sombre : mélange « screen » pour que le rond reste teinté (le jaune devenait gris) */
-:global(html[data-theme='dark']) .pillar::after {
-  mix-blend-mode: screen;
-  opacity: 0.14;
-}
-
 .pillar:hover::after {
   transform: scale(1.6);
 }

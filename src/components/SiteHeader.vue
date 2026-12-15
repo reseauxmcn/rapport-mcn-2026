@@ -192,10 +192,6 @@ onBeforeUnmount(() => {
   height: 3.6rem; /* reste dans la hauteur du bandeau (min-height 4.6rem) */
 }
 
-:global(html[data-theme='dark']) .header__partners {
-  border-left-color: rgb(255 255 255 / 0.22);
-}
-
 /* Écrans intermédiaires : la navigation complète a besoin de place */
 @media (max-width: 1440px) and (min-width: 1081px) {
   .header__brand {
