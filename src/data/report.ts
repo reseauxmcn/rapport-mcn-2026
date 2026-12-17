@@ -23,6 +23,8 @@ export interface Video {
   title: string
   /** Durée affichée à côté de l'activité (mm:ss). */
   duration?: string
+  /** Vidéo verticale (Short YouTube 9:16) : le lecteur s'affiche au centre du cadre 16:9. */
+  vertical?: boolean
 }
 
 export interface Activity {
@@ -77,6 +79,29 @@ const placeholder = {
     duration: '2:32',
   },
   unique: { id: 'm8aVRqqxCeo', title: 'Identité Singulière #1 – UNIQUE | IME de Guise & Cédric Cola', duration: '2:52' },
+} satisfies Record<string, Video>
+
+/** Shorts YouTube de la MCN (vidéos verticales des ateliers). */
+const shorts = {
+  studio: {
+    id: 'ct_aweiesFc',
+    title: 'Bienvenue dans le studio de la Maison des cultures numériques de Forbach',
+    duration: '0:08',
+    vertical: true,
+  },
+  arcEnCiel: {
+    id: '4SU0NIHKfS8',
+    title: 'Atelier Dessins sur tablettes numériques à la Maison des cultures numériques de Forbach',
+    duration: '0:10',
+    vertical: true,
+  },
+  cielEtoile: { id: 'nOviIPuxpxQ', title: 'Dessine ton ciel étoilé sur tablette', duration: '0:15', vertical: true },
+  jeuVideo: {
+    id: 'kVnuEOF0R7s',
+    title: 'Viens jouer… et créer à la Maison des Cultures Numériques !',
+    duration: '0:11',
+    vertical: true,
+  },
 } satisfies Record<string, Video>
 
 export const site = {
@@ -148,28 +173,33 @@ export const extrascolaire = {
       accent: 'violet',
       text: '8 clubs numériques jeunes chaque semaine, toute l’année.',
       activities: [
-        { label: 'MAO', video: placeholder.enfant, poster: '/images/photos/club-mao.webp' },
-        { label: 'Dessin manga sur tablette', video: placeholder.mosaique },
-        { label: 'Arts numériques', video: placeholder.unique },
-        { label: 'VR', video: placeholder.sansDifference, poster: '/images/photos/stage-vr.webp' },
-        { label: 'Impression 3D', video: placeholder.tv8Ime },
-        { label: 'Drones', video: placeholder.enfant },
+        { label: 'MAO', video: shorts.studio, poster: '/images/photos/club-mao.webp' },
+        { label: 'Dessin manga sur tablette', video: shorts.arcEnCiel, poster: '/images/photos/short-arc-en-ciel.webp' },
+        // Arts numériques = l'atelier réalité virtuelle. Vidéo provisoire : remplacer par le Short VR
+        // (version floutée) dès qu'il est publié sur YouTube.
+        { label: 'Arts numériques', video: placeholder.sansDifference, poster: '/images/photos/stage-vr.webp' },
+        // En attente de vidéos : à réactiver quand elles seront disponibles.
+        // { label: 'Impression 3D', video: placeholder.tv8Ime },
+        // { label: 'Drones', video: placeholder.enfant },
       ],
     },
     {
       title: 'Les stages de vacances',
       accent: 'red',
       text: 'Des formats courts pour expérimenter, apprendre, créer et découvrir de nouvelles pratiques numériques.',
-      activities: [{ label: 'Stages de vacances', video: placeholder.mosaique }],
+      activities: [
+        { label: 'Stages de vacances', video: shorts.jeuVideo, poster: '/images/photos/short-jeu-video.webp' },
+      ],
     },
     {
-      title: 'Les nouveautés',
+      title: 'Les réalisations',
       accent: 'yellow',
-      text: 'De nouvelles façons d’apprendre par la pratique.',
+      text: 'Des créations menées avec nos publics, comme le clip « Unique » réalisé avec l’IME de Guise.',
       activities: [
-        { label: 'Robotique', video: placeholder.unique },
-        { label: 'Codage', video: placeholder.sansDifference, poster: '/images/photos/nouveautes-launchpad.webp' },
-        { label: 'Web radio', video: placeholder.tv8Ime },
+        { label: 'Clip avec l’IME de Guise', video: placeholder.unique },
+        // Retirés pour le moment : à réactiver avec de vraies vidéos.
+        // { label: 'Développement', video: placeholder.sansDifference, poster: '/images/photos/nouveautes-launchpad.webp' },
+        // { label: 'Web radio', video: placeholder.tv8Ime },
       ],
     },
   ] satisfies (Card & { activities: Activity[] })[],

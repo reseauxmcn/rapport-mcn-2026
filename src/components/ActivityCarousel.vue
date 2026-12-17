@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Accent, Activity } from '../data/report'
 
 // Carrousel de vidéos : une diapositive par activité, la vidéo se lit sur place.
-// Navigation : flèches, liste des activités (cliquable), glisser au doigt/trackpad, flèches du clavier.
+// Navigation (au-dessus des vidéos) : flèches, liste des activités (cliquable), glisser au doigt/trackpad, flèches du clavier.
 const props = defineProps<{ id: string; label: string; activities: Activity[]; accent: Accent; active: boolean }>()
 
 const track = ref<HTMLElement | null>(null)
@@ -85,54 +85,6 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
     :aria-label="label"
     @keydown="onKeydown"
   >
-    <ul ref="track" class="carousel__track" :class="{ 'is-single': count === 1 }" @scroll.passive="onScroll">
-      <li
-        v-for="(activity, index) in activities"
-        :id="`${id}-slide-${index}`"
-        :key="activity.label"
-        class="slide"
-        :class="{ 'is-current': index === current }"
-        role="group"
-        aria-roledescription="diapositive"
-        :aria-label="`${index + 1} sur ${count} : ${activity.label}`"
-      >
-        <div class="slide__media">
-          <iframe
-            v-if="playing === index"
-            :src="embedOf(activity)"
-            :title="activity.video.title"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-          />
-          <button
-            v-else
-            type="button"
-            class="slide__poster"
-            :aria-label="`Regarder la vidéo : ${activity.label}`"
-            :tabindex="index === current ? 0 : -1"
-            @click="play(index)"
-          >
-            <img
-              :src="posterOf(activity)"
-              :alt="`Aperçu de la vidéo : ${activity.label}`"
-              width="480"
-              height="360"
-              loading="lazy"
-              decoding="async"
-            />
-            <span class="slide__shade" aria-hidden="true" />
-            <span class="slide__play" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
-            </span>
-            <span class="slide__info" aria-hidden="true">
-              <span class="slide__title">{{ activity.label }}</span>
-              <span v-if="activity.video.duration" class="slide__duration">{{ activity.video.duration }}</span>
-            </span>
-          </button>
-        </div>
-      </li>
-    </ul>
-
     <div v-if="count > 1" class="carousel__controls">
       <button
         type="button"
@@ -175,6 +127,63 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
         </svg>
       </button>
     </div>
+
+    <ul ref="track" class="carousel__track" :class="{ 'is-single': count === 1 }" @scroll.passive="onScroll">
+      <li
+        v-for="(activity, index) in activities"
+        :id="`${id}-slide-${index}`"
+        :key="activity.label"
+        class="slide"
+        :class="{ 'is-current': index === current }"
+        role="group"
+        aria-roledescription="diapositive"
+        :aria-label="`${index + 1} sur ${count} : ${activity.label}`"
+      >
+        <div class="slide__media">
+          <!-- Short vertical : fond flouté derrière le lecteur 9:16 centré -->
+          <img
+            v-if="playing === index && activity.video.vertical"
+            class="slide__backdrop"
+            :src="posterOf(activity)"
+            alt=""
+            aria-hidden="true"
+          />
+          <iframe
+            v-if="playing === index"
+            :class="{ 'is-vertical': activity.video.vertical }"
+            :src="embedOf(activity)"
+            :title="activity.video.title"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          />
+          <button
+            v-else
+            type="button"
+            class="slide__poster"
+            :aria-label="`Regarder la vidéo : ${activity.label}`"
+            :tabindex="index === current ? 0 : -1"
+            @click="play(index)"
+          >
+            <img
+              :src="posterOf(activity)"
+              :alt="`Aperçu de la vidéo : ${activity.label}`"
+              width="480"
+              height="360"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="slide__shade" aria-hidden="true" />
+            <span class="slide__play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+            </span>
+            <span class="slide__info" aria-hidden="true">
+              <span class="slide__title">{{ activity.label }}</span>
+              <span v-if="activity.video.duration" class="slide__duration">{{ activity.video.duration }}</span>
+            </span>
+          </button>
+        </div>
+      </li>
+    </ul>
 
     <p class="visually-hidden" aria-live="polite">Vidéo {{ current + 1 }} sur {{ count }} : {{ activities[current]?.label }}</p>
   </div>
@@ -258,6 +267,24 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
   border: 0;
 }
 
+.slide iframe.is-vertical {
+  left: 50%;
+  right: auto;
+  width: auto;
+  aspect-ratio: 9 / 16;
+  transform: translateX(-50%);
+}
+
+.slide__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(24px) brightness(0.6);
+  transform: scale(1.1);
+}
+
 .slide__poster {
   padding: 0;
   background: none;
@@ -338,7 +365,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
 }
 
 .carousel__arrow {
