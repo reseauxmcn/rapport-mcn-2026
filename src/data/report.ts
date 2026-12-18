@@ -96,6 +96,8 @@ const shorts = {
     vertical: true,
   },
   cielEtoile: { id: 'nOviIPuxpxQ', title: 'Dessine ton ciel étoilé sur tablette', duration: '0:15', vertical: true },
+  realiteVirtuelle: { id: 'mAz_aH9-9Q4', title: 'Atelier réalité virtuelle à la Maison des Cultures Numériques', vertical: true },
+  robotique: { id: 'ODT8Tk79Wfo', title: 'Petits pilotes, grands robots', duration: '0:04', vertical: true },
   jeuVideo: {
     id: 'kVnuEOF0R7s',
     title: 'Viens jouer… et créer à la Maison des Cultures Numériques !',
@@ -175,9 +177,9 @@ export const extrascolaire = {
       activities: [
         { label: 'MAO', video: shorts.studio, poster: '/images/photos/club-mao.webp' },
         { label: 'Dessin manga sur tablette', video: shorts.arcEnCiel, poster: '/images/photos/short-arc-en-ciel.webp' },
-        // Arts numériques = l'atelier réalité virtuelle. Vidéo provisoire : remplacer par le Short VR
-        // (version floutée) dès qu'il est publié sur YouTube.
-        { label: 'Arts numériques', video: placeholder.sansDifference, poster: '/images/photos/stage-vr.webp' },
+        // Arts numériques = l'atelier réalité virtuelle.
+        { label: 'Arts numériques', video: shorts.realiteVirtuelle, poster: '/images/photos/stage-vr.webp' },
+        { label: 'Robotique', video: shorts.robotique },
         // En attente de vidéos : à réactiver quand elles seront disponibles.
         // { label: 'Impression 3D', video: placeholder.tv8Ime },
         // { label: 'Drones', video: placeholder.enfant },
