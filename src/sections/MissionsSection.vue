@@ -5,6 +5,10 @@ import { missions } from '../data/report'
 
 /* Chaque carte ouvre une fenêtre « photos ». Les galeries seront remplies au fur et à mesure
    (tâches Notion « Visuels – … ») ; en attendant, la fenêtre l'annonce clairement. */
+
+/* Désactivé pour le moment : passer à `true` pour réafficher « Voir les photos » et la fenêtre. */
+const photosEnabled = false
+
 const dialog = ref<HTMLDialogElement | null>(null)
 const openIndex = ref<number | null>(null)
 const current = computed(() => (openIndex.value === null ? null : missions.pillars[openIndex.value]))
@@ -41,6 +45,7 @@ function onBackdrop(event: MouseEvent) {
           v-for="(pillar, index) in missions.pillars"
           :key="pillar.title"
           class="pillar"
+          :class="{ 'pillar--clickable': photosEnabled }"
           :data-accent="pillar.accent"
           v-reveal="index * 100"
         >
@@ -51,7 +56,12 @@ function onBackdrop(event: MouseEvent) {
           </ul>
 
           <!-- Le bouton couvre toute la carte (voir .pillar__open::before) -->
-          <button type="button" class="pillar__open" aria-haspopup="dialog" @click="open(index, $event)">
+          <button
+            v-if="photosEnabled"
+            type="button"
+            class="pillar__open"
+            aria-haspopup="dialog"
+            @click="open(index, $event)">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" />
               <circle cx="9" cy="10" r="1.8" fill="currentColor" />
@@ -66,6 +76,7 @@ function onBackdrop(event: MouseEvent) {
     </div>
 
     <dialog
+      v-if="photosEnabled"
       ref="dialog"
       class="gallery"
       :data-accent="current?.accent"
@@ -116,7 +127,6 @@ function onBackdrop(event: MouseEvent) {
   background: var(--c-surface);
   box-shadow: var(--shadow-card);
   overflow: hidden;
-  cursor: pointer;
   transition:
     transform 0.35s var(--ease-out),
     box-shadow 0.35s,
@@ -125,9 +135,16 @@ function onBackdrop(event: MouseEvent) {
   outline-offset: -2px;
 }
 
+.pillar--clickable {
+  cursor: pointer;
+}
+
 .pillar:hover {
   transform: translateY(-6px);
   box-shadow: var(--shadow-lift);
+}
+
+.pillar--clickable:hover {
   outline-color: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 

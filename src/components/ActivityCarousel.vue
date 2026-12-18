@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Accent, Activity } from '../data/report'
 
 // Carrousel de vidéos : une diapositive par activité, la vidéo se lit sur place.
 // Navigation (au-dessus des vidéos) : flèches, liste des activités (cliquable), glisser au doigt/trackpad, flèches du clavier.
+// Sur téléphone (≤ 640 px) : grille de vignettes (Shorts en 9:16, 2 par ligne) ; un toucher ouvre la vidéo en plein écran.
 const props = defineProps<{ id: string; label: string; activities: Activity[]; accent: Accent; active: boolean }>()
 
 const track = ref<HTMLElement | null>(null)
@@ -23,7 +24,46 @@ function goTo(index: number, behavior: ScrollBehavior = 'smooth') {
   current.value = index
 }
 
+// Téléphone : grille de vignettes + lecture en plein écran
+const MOBILE_QUERY = '(max-width: 640px)'
+const isMobile = ref(false)
+const overlay = ref<number | null>(null)
+const overlayActivity = computed(() => (overlay.value === null ? null : (props.activities[overlay.value] ?? null)))
+const closeButton = ref<HTMLButtonElement | null>(null)
+let media: MediaQueryList | null = null
+let lastFocus: HTMLElement | null = null
+
+function syncMobile() {
+  isMobile.value = media?.matches ?? false
+  if (isMobile.value) playing.value = null
+  else overlay.value = null
+}
+
+function closeOverlay() {
+  overlay.value = null
+}
+
+function onOverlayKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') closeOverlay()
+}
+
+watch(overlay, async (value, previous) => {
+  document.documentElement.style.overflow = value === null ? '' : 'hidden'
+  if (value !== null) {
+    await nextTick()
+    closeButton.value?.focus()
+  } else if (previous !== null) {
+    lastFocus?.focus()
+  }
+})
+
 function play(index: number) {
+  if (isMobile.value) {
+    lastFocus = document.activeElement as HTMLElement | null
+    current.value = index
+    overlay.value = index
+    return
+  }
   if (index !== current.value) goTo(index)
   playing.value = index
 }
@@ -67,13 +107,25 @@ watch(current, (index) => {
 watch(
   () => props.active,
   (active) => {
-    if (!active) playing.value = null
+    if (!active) {
+      playing.value = null
+      overlay.value = null
+    }
     else requestAnimationFrame(() => goTo(current.value, 'auto'))
   },
 )
 
-onMounted(() => goTo(0, 'auto'))
-onBeforeUnmount(() => cancelAnimationFrame(frame))
+onMounted(() => {
+  media = window.matchMedia(MOBILE_QUERY)
+  syncMobile()
+  media.addEventListener('change', syncMobile)
+  goTo(0, 'auto')
+})
+onBeforeUnmount(() => {
+  cancelAnimationFrame(frame)
+  media?.removeEventListener('change', syncMobile)
+  if (overlay.value !== null) document.documentElement.style.overflow = ''
+})
 </script>
 
 <template>
@@ -134,7 +186,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
         :id="`${id}-slide-${index}`"
         :key="activity.label"
         class="slide"
-        :class="{ 'is-current': index === current }"
+        :class="{ 'is-current': index === current, 'is-vertical': activity.video.vertical }"
         role="group"
         aria-roledescription="diapositive"
         :aria-label="`${index + 1} sur ${count} : ${activity.label}`"
@@ -161,7 +213,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
             type="button"
             class="slide__poster"
             :aria-label="`Regarder la vidéo : ${activity.label}`"
-            :tabindex="index === current ? 0 : -1"
+            :tabindex="isMobile || index === current ? 0 : -1"
             @click="play(index)"
           >
             <img
@@ -184,6 +236,33 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
         </div>
       </li>
     </ul>
+
+    <!-- Téléphone : lecture en plein écran -->
+    <Teleport to="body">
+      <div
+        v-if="overlayActivity"
+        class="video-overlay"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="`Vidéo : ${overlayActivity.label}`"
+        @keydown="onOverlayKeydown"
+        @click.self="closeOverlay"
+      >
+        <button ref="closeButton" type="button" class="video-overlay__close" @click="closeOverlay">
+          <span class="visually-hidden">Fermer la vidéo</span>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+        </button>
+        <iframe
+          :class="{ 'is-vertical': overlayActivity.video.vertical }"
+          :src="embedOf(overlayActivity)"
+          :title="overlayActivity.video.title"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        />
+      </div>
+    </Teleport>
 
     <p class="visually-hidden" aria-live="polite">Vidéo {{ current + 1 }} sur {{ count }} : {{ activities[current]?.label }}</p>
   </div>
@@ -439,27 +518,124 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
   color: var(--c-text-soft);
 }
 
+/* Téléphone : grille de vignettes, toutes visibles d'un coup (pas de geste à deviner) */
 @media (max-width: 640px) {
-  .carousel__counter {
-    display: block;
+  .carousel__controls {
+    display: none;
   }
 
-  .slide {
-    flex-basis: 86%;
+  .carousel__track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 0.5rem 0 0;
+    overflow: visible;
+    scroll-snap-type: none;
+    mask-image: none;
   }
 
   .carousel__track::before,
   .carousel__track::after {
-    flex-basis: calc(7% - clamp(0.75rem, 2vw, 1.25rem));
+    content: none;
   }
 
-  .carousel__chapters {
-    display: none;
+  /* Vidéo horizontale : toute la largeur ; Short vertical : une colonne */
+  .slide {
+    grid-column: 1 / -1;
+    opacity: 1;
+    transform: none;
   }
 
-  .carousel__controls {
-    justify-content: center;
+  .slide.is-vertical {
+    grid-column: auto;
   }
+
+  .carousel__track.is-single .slide.is-vertical {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 62%;
+  }
+
+  .slide.is-vertical .slide__media {
+    aspect-ratio: 9 / 16;
+  }
+
+  .slide.is-current .slide__media::after {
+    content: none;
+  }
+
+  .slide__play {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .slide__info {
+    left: 0.7rem;
+    right: 0.7rem;
+    bottom: 0.7rem;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .slide__title {
+    font-size: 0.95rem;
+  }
+
+  .slide__duration {
+    padding: 0.15rem 0.45rem;
+    font-size: 0.72rem;
+  }
+}
+
+.video-overlay {
+  /* Place libre pour le lecteur : écran moins les marges (haut : bouton Fermer) */
+  --free-w: calc(100vw - 1.5rem);
+  --free-h: calc(100vh - 5.25rem);
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 0.75rem 1.25rem;
+  background: rgb(10 14 30 / 0.94);
+}
+
+@supports (height: 100dvh) {
+  .video-overlay {
+    --free-h: calc(100dvh - 5.25rem);
+  }
+}
+
+/* Taille calculée depuis l'écran (pas de % de hauteur) : le lecteur prend toute la place disponible */
+.video-overlay iframe {
+  flex: none;
+  width: min(var(--free-w), calc(var(--free-h) * 16 / 9));
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: var(--radius);
+}
+
+.video-overlay iframe.is-vertical {
+  width: min(var(--free-w), calc(var(--free-h) * 9 / 16));
+  aspect-ratio: 9 / 16;
+}
+
+.video-overlay__close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  color: #FFFFFF;
+  background: rgb(255 255 255 / 0.16);
+  cursor: pointer;
 }
 
 @media (prefers-reduced-motion: reduce) {
